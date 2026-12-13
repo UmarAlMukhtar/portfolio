@@ -5,9 +5,16 @@ import { gzipSync } from 'node:zlib';
 
 const dist = new URL('../dist/', import.meta.url);
 const html = await readFile(new URL('index.html', dist), 'utf8');
+const fullName = 'Umar Al Mukhtar Ibrahimkutty';
 
 test('production metadata has real URLs and valid structured data', async () => {
   assert.doesNotMatch(html, /%VITE_[A-Z_]+%/);
+  assert.ok(html.match(/<title>([^<]+)<\/title>/)?.[1].includes(fullName));
+  for (const field of ['description', 'og:title', 'og:description', 'twitter:title', 'twitter:description']) {
+    const meta = [...html.matchAll(/<meta\b[^>]*>/g)]
+      .find(([tag]) => tag.includes(`name="${field}"`) || tag.includes(`property="${field}"`));
+    assert.ok(meta?.[0].match(/content="([^"]+)"/)?.[1].includes(fullName), field);
+  }
   const canonical = html.match(/rel="canonical" href="([^"]+)"/)[1];
   assert.equal(new URL(canonical).protocol, 'https:');
   const sitemap = await readFile(new URL('sitemap.xml', dist), 'utf8');
@@ -33,6 +40,38 @@ test('entry assets, project images, and resume are present', async () => {
   assert.equal(resume.subarray(0, 5).toString(), '%PDF-');
 });
 
+test('the homepage declares a square favicon with raster and touch fallbacks', async () => {
+  const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => tag);
+  const readIcon = async (rel, extension) => {
+    const link = links.find((tag) => tag.includes(`rel="${rel}"`)
+      && tag.match(/href="\/[^"]+"/)?.[0].endsWith(`.${extension}"`));
+    assert.ok(link, `Missing ${rel} ${extension}`);
+    return { link, bytes: await readFile(new URL(`.${link.match(/href="([^"]+)"/)[1]}`, dist)) };
+  };
+
+  const svg = (await readIcon('icon', 'svg')).bytes.toString();
+  const viewBox = svg.match(/<svg\b[^>]*\bviewBox="([^"]+)"/)?.[1];
+  assert.ok(viewBox && /<\/svg>\s*$/.test(svg));
+  const [, , width, height] = viewBox.trim().split(/\s+/).map(Number);
+  assert.ok(width > 0 && width === height, 'SVG favicon must use a square viewBox');
+
+  for (const [rel, size] of [['icon', 96], ['apple-touch-icon', 180]]) {
+    const { link, bytes } = await readIcon(rel, 'png');
+    assert.ok(link.includes(`sizes="${size}x${size}"`) || rel === 'apple-touch-icon');
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(bytes.readUInt32BE(16), size);
+    assert.equal(bytes.readUInt32BE(20), size);
+  }
+
+  const ico = (await readIcon('icon', 'ico')).bytes;
+  assert.equal(ico.readUInt32LE(0), 0x00010000, 'ICO directory header');
+  const dimensions = Array.from({ length: ico.readUInt16LE(4) }, (_, i) =>
+    [ico.readUInt8(6 + 16 * i), ico.readUInt8(7 + 16 * i)]);
+  for (const size of [16, 32, 48]) {
+    assert.ok(dimensions.some(([w, h]) => w === size && h === size), `Missing ${size}px ICO frame`);
+  }
+});
+
 test('compressed application stays within the lightweight payload budget', async () => {
   const files = await readdir(new URL('assets/', dist));
   const size = async (extension) => {
@@ -47,6 +86,8 @@ test('compressed application stays within the lightweight payload budget', async
 
 test('initial HTML contains the complete portfolio without requiring JavaScript or scrolling', () => {
   const body = html.match(/<body>([\s\S]*)<\/body>/)[1];
+  const main = body.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main?.replace(/<[^>]+>/g, '').includes(fullName), 'Full name belongs in the rendered main content');
   assert.match(body, /data-prerendered/);
   for (const text of ['FocusFlow', 'MatchUndo', 'OneSoft', 'Mulearn', 'mailto:umar1868807@gmail.com']) {
     assert.ok(body.includes(text), `${text} is missing from the initial response`);
@@ -91,6 +132,8 @@ test('profile structured data links the page, website, and visible social identi
   const website = data.find((item) => item['@type'] === 'WebSite');
   const profile = data.find((item) => item['@type'] === 'ProfilePage');
   assert.ok(profile);
+  assert.equal(person.name, fullName);
+  assert.ok([person.alternateName].flat().includes('Umar Al Mukhtar'));
   assert.equal(profile.mainEntity['@id'], person['@id']);
   assert.equal(profile.isPartOf['@id'], website['@id']);
   for (const url of person.sameAs) assert.ok(html.includes(`href="${url}"`), url);
@@ -98,6 +141,15 @@ test('profile structured data links the page, website, and visible social identi
     assert.ok(html.includes(`property="${field}"`), field);
   }
   assert.match(html, /name="twitter:image:alt"/);
+});
+
+test('the résumé PDF is excluded from search without blocking its crawl', async () => {
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const noIndexRules = config.headers.filter(({ headers }) => headers.some(({ key, value }) =>
+    key.toLowerCase() === 'x-robots-tag' && /\bnoindex\b/i.test(value)));
+  assert.deepEqual(noIndexRules.map(({ source }) => source), ['/resume.pdf']);
+  const robots = await readFile(new URL('robots.txt', dist), 'utf8');
+  assert.doesNotMatch(robots, /^\s*Disallow:\s*(?:\/resume|\/\*)/im);
 });
 
 test('the old production hostname redirects permanently without redirecting previews or the canonical host', async () => {

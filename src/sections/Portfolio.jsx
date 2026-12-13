@@ -1,3 +1,4 @@
+import CatEasterEgg from "../components/CatEasterEgg";
 import { expCards, leadershipCards } from "../constants";
 
 const projects = [
@@ -97,7 +98,7 @@ const Portfolio = ({ buildState = "ready" }) => {
   <main inert={buildState === "loading"}>
     <section className="hero section-wrap build-section" id="home" aria-labelledby="hero-title" inert={buildState === "building"}>
       <div className="hero__meta" data-build-component data-build-piece="box">
-        <span data-build-piece="text">UMAR AL MUKHTAR / PORTFOLIO</span>
+        <span data-build-piece="text">Umar Al Mukhtar Ibrahimkutty / Portfolio</span>
         <span data-build-piece="text">© {new Date().getFullYear()}</span>
       </div>
 
@@ -129,11 +130,14 @@ const Portfolio = ({ buildState = "ready" }) => {
       <div className="about-section__content">
         <h2 id="about-title" data-build-piece="text">Hey, I’m Umar.</h2>
         <p data-build-piece="text">
-          My focus is backend engineering: shaping APIs, data flows, and
-          practical workflows that make software useful. I also build across
-          the product when a project needs it.
+          I build APIs, data pipelines, and software across backend, web, and mobile projects.
+        </p>
+        <p data-build-piece="text">
+          I’m completing a B.Tech in Computer Science and Engineering at LBS College of Engineering
+          in Kasaragod, Kerala, with graduation expected in June 2027.
         </p>
       </div>
+      <CatEasterEgg pose="lounger" />
     </section>
 
     <section className="focus-section section-wrap build-section" aria-labelledby="focus-title" inert={buildState === "building"}>
@@ -169,6 +173,7 @@ const Portfolio = ({ buildState = "ready" }) => {
           <ProjectCard key={project.name} project={project} index={index} />
         ))}
       </div>
+      <CatEasterEgg pose="curious" />
     </section>
 
     <section className="experience-section section-wrap build-section" id="experience" aria-labelledby="experience-title" inert={buildState === "building"}>

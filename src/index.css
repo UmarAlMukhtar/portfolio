@@ -526,6 +526,10 @@ img {
   color: var(--muted);
 }
 
+.hero__meta > span:last-child {
+  white-space: nowrap;
+}
+
 .hero h1 {
   margin: 0 0 clamp(44px, 7vw, 96px);
   font-size: clamp(4.25rem, 16.8vw, 15rem);

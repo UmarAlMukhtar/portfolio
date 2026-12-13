@@ -1,3 +1,4 @@
+import CatEasterEgg from "../components/CatEasterEgg";
 import { socialImgs } from "../constants";
 
 const socialLabels = {
@@ -36,6 +37,7 @@ const Footer = ({ buildState = "ready" }) => (
       <a href="mailto:umar1868807@gmail.com" data-build-piece="text">umar1868807@gmail.com</a>
       <p data-build-piece="text">© {new Date().getFullYear()} Umar Al Mukhtar Ibrahimkutty</p>
     </div>
+    <CatEasterEgg pose="box" />
   </footer>
 );
 
