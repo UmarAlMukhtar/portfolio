@@ -55,6 +55,15 @@ function Curious() {
         <ellipse cx="137" cy="68" rx="13" ry="4.5" />
         <path d="M129 68c5-1 11 0 15 1" fill="none" strokeLinecap="round" strokeWidth="1.4" />
       </g>
+      <g className="cat-art__spill" fill="var(--cat-coffee, currentColor)">
+        <path className="cat-art__spill-stream" d="M162 80c7 0 13 5 14 11 1 4 0 8-3 10 1-5-1-9-4-12-2-3-7-4-7-9Z" />
+        <g className="cat-art__spill-drops">
+          <path d="M174 77c3 0 7 3 5 5-2 1-5-3-5-5Z" />
+          <path d="M181 88c2 2 3 5 1 6-2 0-2-4-1-6Z" />
+          <circle cx="167" cy="95" r="1.2" />
+        </g>
+        <path className="cat-art__spill-puddle" d="M158 101c3-3 9-1 13-2 5-1 10 1 10 3 0 3-6 3-11 2-5-1-15 1-12-3Z" />
+      </g>
     </>
   );
 }

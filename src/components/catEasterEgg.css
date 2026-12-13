@@ -72,6 +72,26 @@
   opacity: 0.28;
 }
 
+.cat-easteregg[data-pose="curious"] {
+  --cat-coffee: #69452e;
+}
+
+.portfolio-page[data-theme="dark"] .cat-easteregg[data-pose="curious"] {
+  --cat-coffee: #e5b288;
+}
+
+.cat-art__spill-stream,
+.cat-art__spill-drops,
+.cat-art__spill-puddle {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-easteregg[data-pose="curious"][data-startled="true"] .cat-art__spill-puddle {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .cat-easteregg:not([data-startled="true"]) .cat-art__eyes {
     animation: cat-blink 5.2s infinite;
@@ -100,6 +120,26 @@
 
   .cat-easteregg[data-pose="curious"][data-startled="true"] .cat-art__paw {
     animation: cat-retract 800ms ease both;
+  }
+
+  .cat-easteregg[data-pose="curious"][data-startled="true"] .cat-art__mug {
+    transform-box: view-box;
+    transform-origin: 140px 94px;
+    animation: cat-tip-mug 800ms ease-in-out both;
+  }
+
+  .cat-easteregg[data-pose="curious"][data-startled="true"] .cat-art__spill-stream {
+    animation: cat-spill-stream 800ms ease both;
+  }
+
+  .cat-easteregg[data-pose="curious"][data-startled="true"] .cat-art__spill-drops {
+    animation: cat-spill-drops 800ms ease-in both;
+  }
+
+  .cat-easteregg[data-pose="curious"][data-startled="true"] .cat-art__spill-puddle {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: cat-spill-puddle 800ms ease-out both;
   }
 
   .cat-easteregg[data-pose="box"][data-startled="true"] .cat-art__head {
@@ -141,6 +181,30 @@
 
 @keyframes cat-retract {
   23%, 50% { transform: translate(-7px, -3px) rotate(-22deg); }
+}
+
+@keyframes cat-tip-mug {
+  12% { transform: rotate(-6deg); }
+  33%, 43% { transform: rotate(40deg); }
+  71% { transform: rotate(-8deg); }
+  87% { transform: rotate(3deg); }
+}
+
+@keyframes cat-spill-stream {
+  0%, 30%, 56%, 100% { opacity: 0; }
+  34%, 44% { opacity: 1; }
+}
+
+@keyframes cat-spill-drops {
+  0%, 31% { opacity: 0; transform: translateY(-3px); }
+  39% { opacity: 1; }
+  61%, 100% { opacity: 0; transform: translateY(9px); }
+}
+
+@keyframes cat-spill-puddle {
+  0%, 41% { opacity: 0; transform: scaleX(0.35); }
+  55%, 80% { opacity: 0.9; transform: scaleX(1); }
+  100% { opacity: 0; }
 }
 
 @keyframes cat-duck {
