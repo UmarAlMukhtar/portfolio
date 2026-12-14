@@ -102,6 +102,18 @@ test('initial HTML contains the complete portfolio without requiring JavaScript 
   assert.match(html, /\.js #root\[data-prerendered\]/, 'Hide static markup before the animated app starts');
 });
 
+test('Cloudflare email obfuscation is disabled for all prerendered mailto links', () => {
+  const markers = [...html.matchAll(/<!--\/?email_off-->/g)];
+  assert.deepEqual(markers.map(([marker]) => marker), ['<!--email_off-->', '<!--/email_off-->']);
+  const [start, end] = markers;
+  const links = [...html.matchAll(/<a\b[^>]*\shref="mailto:[^"]+"[^>]*>/gi)];
+  assert.ok(links.length > 0, 'Expected prerendered contact links');
+  for (const link of links) {
+    assert.ok(link.index >= start.index + start[0].length && link.index + link[0].length <= end.index,
+      'Prerendered mailto links must be inside the Cloudflare opt-out region');
+  }
+});
+
 test('crawler discovery uses only the canonical document and real modification dates', async () => {
   const canonical = html.match(/rel="canonical" href="([^"]+)"/)[1];
   const sitemap = await readFile(new URL('sitemap.xml', dist), 'utf8');
