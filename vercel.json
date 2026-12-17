@@ -18,6 +18,12 @@
       "permanent": true
     },
     {
+      "source": "/projects/focusflow/",
+      "has": [{ "type": "host", "value": "umaralmukhtar.vercel.app" }],
+      "destination": "https://umaralmukhtar.dev/projects/focusflow/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "umaralmukhtar.vercel.app" }],
       "destination": "https://umaralmukhtar.dev/:path*",

@@ -217,4 +217,11 @@ test('the old production hostname redirects permanently without redirecting prev
   assert.equal(homepage?.destination, 'https://umaralmukhtar.dev/');
   assert.equal(homepage.permanent, true);
   assert.deepEqual(homepage.has, redirect.has);
+
+  const caseStudyIndex = config.redirects.findIndex(({ source }) => source === focusFlowPath);
+  assert.ok(caseStudyIndex >= 0 && caseStudyIndex < config.redirects.indexOf(redirect));
+  const caseStudy = config.redirects[caseStudyIndex];
+  assert.equal(caseStudy.destination, new URL(focusFlowPath, homepage.destination).href);
+  assert.equal(caseStudy.permanent, true);
+  assert.deepEqual(caseStudy.has, redirect.has);
 });
