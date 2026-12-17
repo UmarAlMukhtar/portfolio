@@ -10,6 +10,7 @@ const projects = [
     image: "/images/project1.png",
     imageAlt: "FocusFlow screen recorder and export settings",
     href: "https://focusflow.demosnap.tech",
+    caseStudyHref: "/projects/focusflow/",
     stack: ["Rust", "Tauri", "React", "FFmpeg"],
     featured: true,
   },
@@ -89,6 +90,11 @@ const ProjectCard = ({ project, index }) => (
       <ul className="project-card__stack" aria-label={`${project.name} technologies`}>
         {project.stack.map((item) => <li key={item} data-build-piece="text">{item}</li>)}
       </ul>
+      {project.caseStudyHref && (
+        <a className="line-link" href={project.caseStudyHref} data-build-piece="text">
+          Read the {project.name} case study <span aria-hidden="true">↗</span>
+        </a>
+      )}
     </div>
   </article>
 );
@@ -130,11 +136,12 @@ const Portfolio = ({ buildState = "ready" }) => {
       <div className="about-section__content">
         <h2 id="about-title" data-build-piece="text">Hey, I’m Umar.</h2>
         <p data-build-piece="text">
-          I build APIs, data pipelines, and software across backend, web, and mobile projects.
+          I’m Umar Al Mukhtar Ibrahimkutty, a backend-focused developer. I build APIs, data
+          pipelines, and software for web and mobile projects.
         </p>
         <p data-build-piece="text">
           I’m completing a B.Tech in Computer Science and Engineering at LBS College of Engineering
-          in Kasaragod, Kerala, with graduation expected in June 2027.
+          (LBSCEK) in Kasaragod, Kerala, with graduation expected in June 2027.
         </p>
       </div>
       <CatEasterEgg pose="lounger" />

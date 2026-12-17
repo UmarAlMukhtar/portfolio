@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://umaralmukhtar.dev/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <image:image>
       <image:loc>https://umaralmukhtar.dev/images/project1.png</image:loc>
     </image:image>
@@ -13,5 +13,9 @@
     <image:image>
       <image:loc>https://umaralmukhtar.dev/images/project3.png</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://umaralmukhtar.dev/projects/focusflow/</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
 </urlset>

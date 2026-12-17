@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FocusFlow Case Study | Umar Al Mukhtar Ibrahimkutty</title>
+    <meta name="description" content="How FocusFlow turns Windows screen recordings and mouse interactions into an edited MP4 with automatic zooms using Rust, Tauri and FFmpeg." />
+    <meta name="author" content="Umar Al Mukhtar Ibrahimkutty" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://umaralmukhtar.dev/projects/focusflow/" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Umar Al Mukhtar Ibrahimkutty Portfolio" />
+    <meta property="og:title" content="FocusFlow Case Study | Umar Al Mukhtar Ibrahimkutty" />
+    <meta property="og:description" content="Inside the capture, timeline and export pipeline of an open-source Windows screen recorder." />
+    <meta property="og:url" content="https://umaralmukhtar.dev/projects/focusflow/" />
+    <meta property="og:image" content="https://umaralmukhtar.dev/images/project1.png" />
+    <meta property="og:image:width" content="1057" />
+    <meta property="og:image:height" content="1105" />
+    <meta property="og:image:alt" content="FocusFlow screen recorder and export settings" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="FocusFlow Case Study | Umar Al Mukhtar Ibrahimkutty" />
+    <meta name="twitter:description" content="Inside the capture, timeline and export pipeline of an open-source Windows screen recorder." />
+    <meta name="twitter:image" content="https://umaralmukhtar.dev/images/project1.png" />
+    <meta name="twitter:image:alt" content="FocusFlow screen recorder and export settings" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "FocusFlow: From screen capture to edited demo",
+        "image": "https://umaralmukhtar.dev/images/project1.png",
+        "mainEntityOfPage": "https://umaralmukhtar.dev/projects/focusflow/",
+        "datePublished": "2026-12-17",
+        "dateModified": "2026-12-17",
+        "author": {
+          "@type": "Person",
+          "@id": "https://umaralmukhtar.dev/#person",
+          "name": "Umar Al Mukhtar Ibrahimkutty",
+          "url": "https://umaralmukhtar.dev/"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f2ed;
+        --ink: #101010;
+        --muted: #615f59;
+        --line: #d8d6d0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121212;
+          --ink: #f2f0eb;
+          --muted: #aaa7a0;
+          --line: #353535;
+        }
+      }
+
+      body {
+        max-width: 47rem;
+        margin: 0 auto;
+        padding: 2rem clamp(1.25rem, 5vw, 3.5rem) 4rem;
+        line-height: 1.65;
+      }
+
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+
+      a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 4px;
+      }
+
+      article > header {
+        margin-block: 3rem 2rem;
+      }
+
+      h1, h2 {
+        line-height: 1.12;
+        letter-spacing: -0.035em;
+      }
+
+      h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(2.4rem, 8vw, 4.5rem);
+      }
+
+      h2 {
+        margin: 2.2rem 0 0.75rem;
+        font-size: 1.5rem;
+      }
+
+      p {
+        margin: 0 0 1rem;
+      }
+
+      .byline, figcaption {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      figure {
+        max-width: 34rem;
+        margin: 2rem 0;
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 0.65rem;
+      }
+
+      figcaption {
+        margin-top: 0.6rem;
+      }
+
+      footer {
+        margin-top: 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--line);
+      }
+
+      footer ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        padding: 0;
+        list-style: none;
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Portfolio navigation">
+      <a href="/#work">← Back to selected work</a>
+    </nav>
+    <main>
+      <article>
+        <header>
+          <h1>FocusFlow: From screen capture to edited demo</h1>
+          <p class="byline">By <a href="/">Umar Al Mukhtar Ibrahimkutty</a>, a backend-focused developer studying Computer Science and Engineering at LBS College of Engineering, Kasaragod (LBSCEK).</p>
+          <p>When a software demo shows an entire desktop, small controls and quick clicks can be hard to follow. FocusFlow is an open-source Windows recorder that uses mouse activity to decide where a video should zoom and when it should pan. It turns a raw walkthrough into an MP4 that draws attention to the parts of the interface being demonstrated.</p>
+        </header>
+        <figure>
+          <img src="/images/project1.png" alt="FocusFlow screen recorder with export presets and zoom controls" width="1057" height="1105" decoding="async" />
+          <figcaption>The FocusFlow recorder and its export settings.</figcaption>
+        </figure>
+        <section aria-labelledby="capture">
+          <h2 id="capture">Recording and input capture</h2>
+          <p>The React and TypeScript interface starts a capture through Tauri. Rust coordinates the recording and logs mouse clicks and drags alongside the video. The application supports full-screen, region and window capture. Window capture uses Windows Graphics Capture and keeps mouse coordinates relative to the selected window. That lets a click stay aligned with the recording if the window moves. FocusFlow ignores clicks outside the selected window.</p>
+        </section>
+        <section aria-labelledby="timeline">
+          <h2 id="timeline">Turning clicks into a camera timeline</h2>
+          <p>A click is a timestamp and a position. The timeline compiler turns those points and drag paths into non-overlapping camera segments. Nearby interactions can share a segment, so a quick series of clicks can play as one camera move. Cosine easing smooths the changes in zoom and position at the start and end of each move.</p>
+        </section>
+        <section aria-labelledby="export">
+          <h2 id="export">Exporting the finished video</h2>
+          <p>During export, a bundled FFmpeg process takes the recorded video and applies the compiled timeline. The filter script handles the framing and draws click indicators before encoding the final MP4. Keeping the capture, timeline and export stages separate makes it possible to inspect the intermediate timeline when a zoom lands in the wrong place.</p>
+        </section>
+        <section aria-labelledby="tradeoffs">
+          <h2 id="tradeoffs">Where it works best</h2>
+          <p>The Windows capture and mouse APIs let FocusFlow follow interactions within a specific app window. Those same APIs make the recorder Windows-first. Automatic framing is best suited to click-driven walkthroughs, where the mouse points at what the viewer needs to see.</p>
+        </section>
+        <footer>
+          <p>The project documentation covers recording modes, the export pipeline and platform requirements.</p>
+          <ul>
+            <li><a href="https://github.com/UmarAlMukhtar/FocusFlow">Source and documentation</a></li>
+            <li><a href="https://github.com/UmarAlMukhtar/FocusFlow/releases">Windows releases</a></li>
+            <li><a href="https://focusflow.demosnap.tech/">Project site</a></li>
+          </ul>
+        </footer>
+      </article>
+    </main>
+  </body>
+</html>

@@ -37,7 +37,9 @@ The canonical URL, Open Graph URLs, structured data, `public/robots.txt`, and `p
 
 The build pre-renders the existing navigation, portfolio and footer into the HTML response using `scripts/prerender.mjs`. Content is available without JavaScript; the animated app replaces it before showing the loader. Keep the prerender placeholder and startup visibility guard together when changing the entry point.
 
-After a significant content or structured-data update, update both the sitemap's `lastmod` and the profile's ISO 8601 `dateModified` timestamp (including time and timezone) in `index.html`. The sitemap contains the canonical document and project images; section anchors are not separate pages. The old `umaralmukhtar.vercel.app` hostname redirects permanently to the canonical host. Submit `https://umaralmukhtar.dev/sitemap.xml` in Google Search Console to monitor discovery and indexing.
+The sitemap lists the canonical homepage, the static FocusFlow case study at `/projects/focusflow/`, and project images. Section anchors stay part of the homepage. After a significant homepage update, change the homepage sitemap `lastmod` and the profile's ISO 8601 `dateModified` timestamp (including time and timezone) in `index.html`. When the case study changes, update its sitemap `lastmod` and Article `dateModified` in `public/projects/focusflow/index.html`.
+
+The old `umaralmukhtar.vercel.app` hostname redirects permanently to the canonical host. Submit `https://umaralmukhtar.dev/sitemap.xml` in Google Search Console to monitor discovery and indexing.
 
 Configure the host to revalidate HTML and cache hashed `/assets/` files for a year with `immutable`. Use normal revalidation for stable asset names such as `resume.pdf` and project images. Enable the host's HTTPS redirect and compression, then check the deployed origin for missing assets and confirm its share preview. These host settings cannot be verified against a local preview.
 

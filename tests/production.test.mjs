@@ -6,6 +6,7 @@ import { gzipSync } from 'node:zlib';
 const dist = new URL('../dist/', import.meta.url);
 const html = await readFile(new URL('index.html', dist), 'utf8');
 const fullName = 'Umar Al Mukhtar Ibrahimkutty';
+const focusFlowPath = '/projects/focusflow/';
 
 test('production metadata has real URLs and valid structured data', async () => {
   assert.doesNotMatch(html, /%VITE_[A-Z_]+%/);
@@ -114,16 +115,23 @@ test('Cloudflare email obfuscation is disabled for all prerendered mailto links'
   }
 });
 
-test('crawler discovery uses only the canonical document and real modification dates', async () => {
+test('crawler discovery uses canonical pages and real modification dates', async () => {
   const canonical = html.match(/rel="canonical" href="([^"]+)"/)[1];
   const sitemap = await readFile(new URL('sitemap.xml', dist), 'utf8');
-  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]), [canonical]);
-  const modified = sitemap.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
-  assert.equal(new Date(modified).toISOString().slice(0, 10), modified);
+  const caseStudyUrl = new URL(focusFlowPath, canonical).href;
+  const pageEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => ({
+    location: entry.match(/<loc>(.*?)<\/loc>/)?.[1],
+    modified: entry.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1],
+  }));
+  assert.deepEqual(pageEntries.map(({ location }) => location), [canonical, caseStudyUrl]);
+  for (const { modified } of pageEntries) {
+    assert.ok(modified, 'Each canonical page must declare when its content changed');
+    assert.equal(new Date(modified).toISOString().slice(0, 10), modified);
+  }
   const profileModified = html.match(/"dateModified": "([^"]+)"/)?.[1];
   assert.match(profileModified, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/);
   assert.ok(Number.isFinite(Date.parse(profileModified)));
-  assert.equal(profileModified.slice(0, 10), modified);
+  assert.equal(profileModified.slice(0, 10), pageEntries[0].modified);
   assert.doesNotMatch(sitemap, /<priority>|<changefreq>|<loc>[^<]*#/);
   for (const match of sitemap.matchAll(/<image:loc>(.*?)<\/image:loc>/g)) {
     const image = new URL(match[1]);
@@ -137,6 +145,35 @@ test('crawler discovery uses only the canonical document and real modification d
   assert.doesNotMatch(robots, /^Disallow: \/(?:\s|$|assets)/m);
 });
 
+test('the FocusFlow case study is linked and readable in the static build', async () => {
+  const caseStudy = await readFile(new URL(`.${focusFlowPath}index.html`, dist), 'utf8');
+  const canonical = html.match(/rel="canonical" href="([^"]+)"/)[1];
+  const studyCanonical = caseStudy.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/)?.[1];
+  assert.equal(studyCanonical, new URL(focusFlowPath, canonical).href);
+  assert.ok(html.includes(`href="${focusFlowPath}"`));
+  assert.doesNotMatch(caseStudy, /%VITE_[A-Z_]+%/);
+  const scripts = [...caseStudy.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  for (const [, attributes] of scripts) {
+    assert.match(attributes, /\btype="application\/ld\+json"/i, 'The case study must not require executable scripts');
+    assert.doesNotMatch(attributes, /\bsrc=/i);
+  }
+  const articleData = scripts.map(([, , data]) => JSON.parse(data))
+    .find((data) => data['@type'] === 'Article');
+  assert.equal(articleData?.mainEntityOfPage, studyCanonical);
+  assert.equal(articleData.author.name, fullName);
+  assert.equal(articleData.author.url, canonical);
+  const sitemap = await readFile(new URL('sitemap.xml', dist), 'utf8');
+  const sitemapEntry = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)]
+    .find(([, entry]) => entry.includes(`<loc>${studyCanonical}</loc>`))?.[1];
+  assert.equal(articleData.dateModified, sitemapEntry?.match(/<lastmod>(.*?)<\/lastmod>/)?.[1]);
+  assert.match(caseStudy, /<title>[^<]*FocusFlow[^<]*<\/title>/);
+  assert.match(caseStudy, /<meta\b[^>]*name="description"[^>]*content="[^"]+"/);
+  const article = caseStudy.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1];
+  assert.ok(article?.includes(fullName), 'The case study must visibly credit its author');
+  assert.ok(article?.includes('FFmpeg'), 'The case study must include project content in the initial HTML');
+  assert.match(caseStudy, /<a\b[^>]*href="\/#work"/);
+});
+
 test('profile structured data links the page, website, and visible social identity', () => {
   const data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map((match) => JSON.parse(match[1]));
@@ -145,6 +182,12 @@ test('profile structured data links the page, website, and visible social identi
   const profile = data.find((item) => item['@type'] === 'ProfilePage');
   assert.ok(profile);
   assert.equal(person.name, fullName);
+  assert.equal(person.affiliation['@type'], 'CollegeOrUniversity');
+  assert.equal(person.affiliation.alternateName, 'LBSCEK');
+  const about = html.match(/<section\b[^>]*id="about"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(about?.includes(person.name));
+  assert.ok(about?.includes(person.affiliation.name));
+  assert.ok(about?.includes(person.affiliation.alternateName));
   assert.ok([person.alternateName].flat().includes('Umar Al Mukhtar'));
   assert.equal(profile.mainEntity['@id'], person['@id']);
   assert.equal(profile.isPartOf['@id'], website['@id']);
